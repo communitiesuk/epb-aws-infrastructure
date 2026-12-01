@@ -14,7 +14,10 @@ locals {
   write_max_capacity = var.environment == "prod" ? 1000 : 20
   read_min_capacity  = var.environment == "prod" ? 10 : 1
   write_min_capacity = var.environment == "prod" ? 10 : 1
-  gsi_names          = toset(["GSI1_PK_Index"])
+  gsi_names = toset([
+    aws_dynamodb_global_secondary_index.pk_index.index_name,
+    aws_dynamodb_global_secondary_index.pk_index_full.index_name
+  ])
 
 }
 
@@ -41,14 +44,6 @@ resource "aws_dynamodb_table" "v2" {
     type = "S"
   }
 
-  global_secondary_index {
-    name            = "GSI1_PK_Index"
-    hash_key        = "GSI1_PK"
-    write_capacity  = 20
-    read_capacity   = 20
-    projection_type = "KEYS_ONLY"
-  }
-
   point_in_time_recovery {
     enabled = true
   }
@@ -67,11 +62,57 @@ resource "aws_dynamodb_table" "v2" {
     prevent_destroy = true
     ignore_changes = [
       read_capacity,
-      write_capacity,
-      global_secondary_index
+      write_capacity
     ]
   }
+}
 
+resource "aws_dynamodb_global_secondary_index" "pk_index" {
+  table_name = "${var.table_name}-v2"
+  index_name = "GSI1_PK_Index"
+
+  projection {
+    projection_type = "KEYS_ONLY"
+  }
+
+  provisioned_throughput {
+    write_capacity_units = 20
+    read_capacity_units  = 20
+  }
+
+  key_schema {
+    attribute_name = "GSI1_PK"
+    attribute_type = "S"
+    key_type       = "HASH"
+  }
+
+  lifecycle {
+    ignore_changes = [provisioned_throughput]
+  }
+}
+
+resource "aws_dynamodb_global_secondary_index" "pk_index_full" {
+  table_name = aws_dynamodb_table.v2.name
+  index_name = "GSI1_PK_Index_All"
+
+  projection {
+    projection_type = "ALL"
+  }
+
+  provisioned_throughput {
+    write_capacity_units = 20
+    read_capacity_units  = 20
+  }
+
+  key_schema {
+    attribute_name = "GSI1_PK"
+    attribute_type = "S"
+    key_type       = "HASH"
+  }
+
+  lifecycle {
+    ignore_changes = [provisioned_throughput]
+  }
 }
 
 resource "aws_appautoscaling_target" "user_credentials_table_v2_read_target" {
