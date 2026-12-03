@@ -41,7 +41,8 @@ resource "aws_iam_policy" "dynamodb_read_access" {
         ]
         Resource = [
           aws_dynamodb_table.v2.arn,
-          "${aws_dynamodb_table.v2.arn}/index/GSI1_PK_Index"
+          aws_dynamodb_global_secondary_index.pk_index.arn,
+          aws_dynamodb_global_secondary_index.pk_index_full.arn
         ]
         Condition = {
           StringEquals = {
@@ -78,7 +79,8 @@ resource "aws_vpc_endpoint_policy" "dynamodb_access" {
         ],
         "Resource" = [
           aws_dynamodb_table.v2.arn,
-          "${aws_dynamodb_table.v2.arn}/index/GSI1_PK_Index",
+          aws_dynamodb_global_secondary_index.pk_index.arn,
+          aws_dynamodb_global_secondary_index.pk_index_full.arn
         ]
         "Condition" = {
           "StringEquals" = {
