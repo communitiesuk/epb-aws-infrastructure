@@ -58,6 +58,8 @@ resource "aws_dynamodb_table" "v2" {
     Environment = var.environment
   }
 
+  deletion_protection_enabled = true
+
   lifecycle {
     prevent_destroy = true
     ignore_changes = [
