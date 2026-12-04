@@ -2,7 +2,6 @@ locals {
   db_subnet           = var.environment == "stag" ? module.networking.private_subnet_group_name : module.networking.private_db_subnet_group_name
   dwh_security_groups = [module.warehouse_application.ecs_security_group_id, module.bastion.security_group_id, module.warehouse_scheduled_tasks_application.ecs_security_group_id, module.warehouse_api_application.ecs_security_group_id, module.data_warehouse_glue[0].glue_security_group_id]
   data_service_url    = replace(var.data_service_url, ".digital", "")
-  dwh_api_polciies    = { "UserData_S3_access" : module.user_data.s3_read_access_policy_arn, "DynamoDB_User_Credentials_read_access" : module.epb_data_user_credentials[0].dynamodb_read_policy_arn }
 }
 
 module "account_security" {
@@ -878,15 +877,19 @@ module "warehouse_api_application" {
   parameters = merge(module.parameter_store.parameter_arns, {
     "SENTRY_DSN" : module.parameter_store.parameter_arns["SENTRY_DSN_REGISTER_API"]
   })
-  parameter_filter                   = ["NOTIFY_DATA_EMAIL_USERS_TEMPLATE_ID"]
-  has_exec_cmd_task                  = true
-  vpc_id                             = module.networking.vpc_id
-  fluentbit_ecr_url                  = module.fluentbit_config.fluentbit_ecr_url
-  fluentbit_config_arn               = module.fluentbit_config.config_arn
-  fluentbit_bucket_arn               = module.fluentbit_config.bucket_arn
-  private_subnet_ids                 = module.networking.private_subnet_ids
-  health_check_path                  = "/healthcheck"
-  additional_task_role_policy_arns   = local.dwh_api_polciies
+  parameter_filter     = ["NOTIFY_DATA_EMAIL_USERS_TEMPLATE_ID"]
+  has_exec_cmd_task    = true
+  vpc_id               = module.networking.vpc_id
+  fluentbit_ecr_url    = module.fluentbit_config.fluentbit_ecr_url
+  fluentbit_config_arn = module.fluentbit_config.config_arn
+  fluentbit_bucket_arn = module.fluentbit_config.bucket_arn
+  private_subnet_ids   = module.networking.private_subnet_ids
+  health_check_path    = "/healthcheck"
+  additional_task_role_policy_arns = {
+    "UserData_S3_access" : module.user_data.s3_read_access_policy_arn
+    "DynamoDB_User_Credentials_read_access" : module.epb_data_user_credentials[0].dynamodb_read_policy_arn
+    "DynamoDB_User_Credentials_update_access" : module.epb_data_user_credentials[0].dynamodb_update_policy_arn
+  }
   aws_cloudwatch_log_group_id        = module.logging.cloudwatch_log_group_id
   aws_cloudwatch_log_group_name      = module.logging.cloudwatch_log_group_name
   deployment_minimum_healthy_percent = var.environment == "intg" ? 0 : 100
