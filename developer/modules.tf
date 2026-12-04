@@ -36,6 +36,7 @@ module "prototypes" {
     "PASSWORD" : module.parameters.parameter_arns["PROTOTYPES_PASSWORD"],
   }
   domain_name = var.domain_name
+  waf_acl_arn = module.waf.waf_acl_arn
 }
 
 module "tech_docs" {

@@ -5,6 +5,7 @@ resource "aws_cloudfront_distribution" "prototypes_distribution" {
   is_ipv6_enabled = true
   price_class     = "PriceClass_100" # Affects CDN distribution https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PriceClass.html
   aliases         = [aws_acm_certificate.cert.domain_name]
+  web_acl_id      = var.waf_acl_arn
 
   origin {
     domain_name = aws_route53_record.origin.fqdn
