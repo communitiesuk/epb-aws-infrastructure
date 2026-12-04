@@ -36,6 +36,7 @@ module "prototypes" {
     "PASSWORD" : module.parameters.parameter_arns["PROTOTYPES_PASSWORD"],
   }
   domain_name = var.domain_name
+  waf_acl_arn = module.waf.waf_acl_arn
 }
 
 module "tech_docs" {
@@ -71,4 +72,13 @@ module "scotland_data" {
   source      = "./s3_bucket_data_export"
   bucket_name = "scotland-data"
   allow_write = true
+}
+
+# This being on us-east-1 is a requirement for CloudFront to use the WAF
+module "waf" {
+  source = "./waf"
+  providers = {
+    aws = aws.us-east
+  }
+  prefix = "developer"
 }
