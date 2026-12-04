@@ -38,30 +38,19 @@ resource "aws_lb_target_group" "public" {
   }
 }
 
-resource "aws_lb_listener" "public_http" {
-  load_balancer_arn = aws_lb.public.id
-  port              = 80
-  protocol          = "HTTP"
-  default_action {
-    type = "redirect"
-
-    redirect {
-      port        = 443
-      protocol    = "HTTPS"
-      status_code = "HTTP_301"
-    }
-  }
-}
-
 resource "aws_lb_listener" "public_https" {
   load_balancer_arn = aws_lb.public.id
   port              = 443
   protocol          = "HTTPS"
   ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
-  certificate_arn   = aws_acm_certificate.cert.arn
+  certificate_arn   = aws_acm_certificate_validation.origin.certificate_arn
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.public.arn
+    type = "fixed-response"
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "Forbidden"
+      status_code  = "403"
+    }
   }
 }
 
@@ -71,12 +60,18 @@ resource "aws_alb_listener_rule" "this" {
   action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.public.arn
-
   }
+
   condition {
     path_pattern {
       values = ["/*"]
     }
+  }
 
+  condition {
+    http_header {
+      http_header_name = "X-Origin-Verify"
+      values           = [random_password.cloudfront_origin_header.result]
+    }
   }
 }
