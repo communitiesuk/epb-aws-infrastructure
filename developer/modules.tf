@@ -72,3 +72,12 @@ module "scotland_data" {
   bucket_name = "scotland-data"
   allow_write = true
 }
+
+# This being on us-east-1 is a requirement for CloudFront to use the WAF
+module "waf" {
+  source = "./waf"
+  providers = {
+    aws = aws.us-east
+  }
+  prefix = "developer"
+}
