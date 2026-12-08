@@ -35,7 +35,9 @@ module "prototypes" {
   environment_variables = {
     "PASSWORD" : module.parameters.parameter_arns["PROTOTYPES_PASSWORD"],
   }
-  domain_name = var.domain_name
+  domain_name     = var.domain_name
+  waf_acl_arn     = module.waf.waf_acl_arn
+  logs_bucket_url = module.logging.logs_bucket_url
 }
 
 module "tech_docs" {
@@ -44,13 +46,17 @@ module "tech_docs" {
   ci_role_id             = module.ci_role.ci_role_id
   login_credentials_hash = var.login_credentials_hash
   domain_name            = var.domain_name
+  waf_acl_arn            = module.waf.waf_acl_arn
+  logs_bucket_url        = module.logging.logs_bucket_url
 }
 
 module "api-docs" {
-  source        = "./api-docs"
-  ci_account_id = var.ci_account_id
-  domain_name   = var.domain_name
-  ci_role_id    = module.ci_role.ci_role_id
+  source          = "./api-docs"
+  ci_account_id   = var.ci_account_id
+  domain_name     = var.domain_name
+  ci_role_id      = module.ci_role.ci_role_id
+  waf_acl_arn     = module.waf.waf_acl_arn
+  logs_bucket_url = module.logging.logs_bucket_url
 }
 
 module "logging" {
@@ -71,4 +77,13 @@ module "scotland_data" {
   source      = "./s3_bucket_data_export"
   bucket_name = "scotland-data"
   allow_write = true
+}
+
+# This being on us-east-1 is a requirement for CloudFront to use the WAF
+module "waf" {
+  source = "./waf"
+  providers = {
+    aws = aws.us-east
+  }
+  prefix = "developer"
 }

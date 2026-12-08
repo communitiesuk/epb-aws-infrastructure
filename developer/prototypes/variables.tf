@@ -24,3 +24,11 @@ variable "region" {
   type    = string
   default = "eu-west-2"
 }
+
+variable "waf_acl_arn" {
+  type = string
+}
+
+variable "logs_bucket_url" {
+  type = string
+}

@@ -13,6 +13,7 @@ resource "aws_cloudfront_distribution" "tech_docs_s3_distribution" {
   is_ipv6_enabled = true
   price_class     = "PriceClass_100" # Affects CDN distribution https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PriceClass.html
   aliases         = [aws_acm_certificate.cert-cdn.domain_name]
+  web_acl_id      = var.waf_acl_arn
 
   origin {
     domain_name              = aws_s3_bucket.this.bucket_domain_name
@@ -82,6 +83,12 @@ resource "aws_cloudfront_distribution" "tech_docs_s3_distribution" {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.this.arn
     }
+  }
+
+  logging_config {
+    include_cookies = false
+    bucket          = var.logs_bucket_url
+    prefix          = "${var.prefix}-cloudfront"
   }
 
 }
