@@ -45,6 +45,7 @@ module "tech_docs" {
   ci_role_id             = module.ci_role.ci_role_id
   login_credentials_hash = var.login_credentials_hash
   domain_name            = var.domain_name
+  waf_acl_arn            = module.waf.waf_acl_arn
 }
 
 module "api-docs" {
@@ -52,6 +53,7 @@ module "api-docs" {
   ci_account_id = var.ci_account_id
   domain_name   = var.domain_name
   ci_role_id    = module.ci_role.ci_role_id
+  waf_acl_arn   = module.waf.waf_acl_arn
 }
 
 module "logging" {
