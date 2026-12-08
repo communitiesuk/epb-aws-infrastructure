@@ -42,10 +42,10 @@ resource "aws_kms_key" "this" {
             "Condition" : {
               "StringEquals" : merge(
                 {
-                  "kms:CallerAccount" : distinct(compact([
-                    data.aws_caller_identity.current.account_id,
-                    var.backup_account_id
-                  ]))
+                  "kms:CallerAccount" : concat(
+                    [data.aws_caller_identity.current.account_id],
+                    var.external_account_ids,
+                  )
                 },
                 length(var.via_services) > 0 ? { "kms:ViaService" : var.via_services } : {}
               )
@@ -55,10 +55,12 @@ resource "aws_kms_key" "this" {
             "Sid" : "Allow direct access to key metadata to the account",
             "Effect" : "Allow",
             "Principal" : {
-              "AWS" : distinct(compact([
-                "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root",
-                var.backup_account_id != null ? "arn:aws:iam::${var.backup_account_id}:root" : null
-              ]))
+              "AWS" : [
+                for account in concat(
+                  [data.aws_caller_identity.current.account_id],
+                  var.external_account_ids
+                ) : "arn:aws:iam::${account}:root"
+              ]
             },
             "Action" : [
               "kms:Describe*",

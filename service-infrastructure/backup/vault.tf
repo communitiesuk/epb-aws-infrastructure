@@ -8,8 +8,11 @@ data "aws_iam_policy_document" "this" {
     effect = "Allow"
 
     principals {
-      type        = "AWS"
-      identifiers = ["arn:aws:iam::${var.backup_account_id}:root"]
+      type = "AWS"
+      identifiers = [
+        for vault in var.external_backup_vaults :
+        "arn:aws:iam::${vault.account_id}:root"
+      ]
     }
 
     actions = [
@@ -37,10 +40,15 @@ resource "aws_backup_plan" "this" {
       delete_after = 14
     }
 
-    copy_action {
-      destination_vault_arn = "arn:aws:backup:eu-west-2:${var.backup_account_id}:backup-vault:${var.backup_account_vault_name}"
-      lifecycle {
-        delete_after = 14
+    dynamic "copy_action" {
+      for_each = var.external_backup_vaults
+
+      content {
+        destination_vault_arn = "arn:aws:backup:eu-west-2:${copy_action.value.account_id}:backup-vault:${copy_action.value.vault_name}"
+
+        lifecycle {
+          delete_after = 14
+        }
       }
     }
   }
