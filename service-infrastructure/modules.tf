@@ -1290,7 +1290,8 @@ module "backup-vault" {
     module.register_api_database_v2.rds_db_arn,
     module.auth_database_v2.rds_db_arn,
     module.toggles_database_v2.rds_db_arn,
-    module.warehouse_database_v2.rds_db_arn
+    module.warehouse_database_v2.rds_db_arn,
+    module.epb_data_user_credentials[0].dynamodb_arn
   ]
   kms_key_arn      = module.rds_kms_key.key_arn
   backup_frequency = var.environment == "prod" ? "cron(01 4 * * ? *)" : "cron(01 4 ? * wed *)"

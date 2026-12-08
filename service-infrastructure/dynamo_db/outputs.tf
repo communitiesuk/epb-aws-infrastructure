@@ -17,3 +17,8 @@ output "table_v2_name" {
   value       = aws_dynamodb_table.v2.name
   description = "The name of the new DynamoDB credentials table"
 }
+
+output "dynamodb_arn" {
+  value       = aws_dynamodb_table.v2.arn
+  description = "The ARN of the DynamoDB credentials table"
+}
