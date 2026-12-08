@@ -2,6 +2,10 @@ variable "ci_account_id" {
   type = string
 }
 
+variable "integration_account_id" {
+  type = string
+}
+
 variable "login_credentials_hash" {
   type = string
 }

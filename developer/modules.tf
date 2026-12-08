@@ -79,6 +79,17 @@ module "scotland_data" {
   allow_write = true
 }
 
+module "backup_kms_key" {
+  source     = "./kms"
+  account_id = var.integration_account_id
+}
+
+module "backup_vault" {
+  source      = "./backup"
+  kms_key_arn = module.backup_kms_key.key_arn
+  account_id  = var.integration_account_id
+}
+
 # This being on us-east-1 is a requirement for CloudFront to use the WAF
 module "waf" {
   source = "./waf"
