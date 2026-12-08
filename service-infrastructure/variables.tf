@@ -17,7 +17,11 @@ variable "storage_backup_period" {
 }
 
 variable "ci_account_id" {
-  default = "145141030745"
+  type = string
+}
+
+variable "dev_account_id" {
+  default = "ONLY REQUIRED IN INTEGRATION"
   type    = string
 }
 

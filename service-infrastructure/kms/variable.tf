@@ -9,9 +9,10 @@ variable "environment" {
   default = null
 }
 
-variable "backup_account_id" {
-  type    = string
-  default = null
+variable "external_account_ids" {
+  description = "List of external accounts that can use this key"
+  type        = list(string)
+  default     = []
 }
 
 variable "description" {

@@ -2,13 +2,13 @@ variable "kms_key_arn" {
   type = string
 }
 
-variable "backup_account_id" {
-  type = string
-}
-
-variable "backup_account_vault_name" {
-  default = "backup_vault"
-  type    = string
+variable "external_backup_vaults" {
+  description = "List of external account vaults to copy to"
+  type = list(object({
+    account_id = string
+    vault_name = optional(string, "backup_vault")
+  }))
+  default = []
 }
 
 variable "databases_to_backup_arn" {

@@ -1247,15 +1247,14 @@ module "address_base_updater_ecr" {
 }
 
 module "rds_kms_key" {
-  source            = "./kms"
-  prefix            = local.prefix
-  environment       = var.environment
-  backup_account_id = var.backup_account_id
-
-  description      = "KMS key for RDS encryption"
-  alias_suffix     = "rds-custom-encryption-key"
-  policy_id_suffix = "rds-2"
-  via_services     = ["rds.${var.region}.amazonaws.com", "backup.${var.region}.amazonaws.com"]
+  source               = "./kms"
+  prefix               = local.prefix
+  environment          = var.environment
+  external_account_ids = compact([var.backup_account_id, var.environment == "intg" ? var.dev_account_id : null])
+  description          = "KMS key for RDS encryption"
+  alias_suffix         = "rds-custom-encryption-key"
+  policy_id_suffix     = "rds-2"
+  via_services         = ["rds.${var.region}.amazonaws.com", "backup.${var.region}.amazonaws.com"]
 }
 
 module "data_frontend_kms_key" {
@@ -1283,9 +1282,12 @@ module "data_frontend_delivery_kms_key" {
 }
 
 module "backup-vault" {
-  source            = "./backup"
-  prefix            = local.prefix
-  backup_account_id = var.backup_account_id
+  source = "./backup"
+  prefix = local.prefix
+  external_backup_vaults = concat(
+    [{ account_id = var.backup_account_id }],
+    var.environment == "intg" ? [{ account_id = var.dev_account_id }] : []
+  )
   databases_to_backup_arn = [
     module.register_api_database_v2.rds_db_arn,
     module.auth_database_v2.rds_db_arn,
