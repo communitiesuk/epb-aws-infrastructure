@@ -18,3 +18,7 @@ variable "ci_role_id" {
 variable "waf_acl_arn" {
   type = string
 }
+
+variable "logs_bucket_url" {
+  type = string
+}

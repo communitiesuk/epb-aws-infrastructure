@@ -80,4 +80,10 @@ resource "aws_cloudfront_distribution" "api_docs_s3_distribution" {
       }
     }
   }
+
+  logging_config {
+    include_cookies = false
+    bucket          = var.logs_bucket_url
+    prefix          = "${var.bucket_name}-cloudfront"
+  }
 }

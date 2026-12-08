@@ -10,4 +10,8 @@ output "cloudtrail_log_group_name" {
   value = aws_cloudwatch_log_group.cloudtrail.name
 }
 
+output "logs_bucket_url" {
+  value = aws_s3_bucket.logs.bucket_domain_name
+}
+
 

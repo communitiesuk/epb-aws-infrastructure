@@ -85,6 +85,12 @@ resource "aws_cloudfront_distribution" "tech_docs_s3_distribution" {
     }
   }
 
+  logging_config {
+    include_cookies = false
+    bucket          = var.logs_bucket_url
+    prefix          = "${var.prefix}-cloudfront"
+  }
+
 }
 
 resource "aws_cloudfront_function" "this" {
