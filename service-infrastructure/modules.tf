@@ -1295,8 +1295,9 @@ module "backup-vault" {
     module.warehouse_database_v2.rds_db_arn,
     module.epb_data_user_credentials[0].dynamodb_arn
   ]
-  kms_key_arn      = module.rds_kms_key.key_arn
+  kms_key_arn                 = module.rds_kms_key.key_arn
   backup_frequency = var.environment == "prod" ? "cron(1 4 * * ? *)" : "cron(1 4 ? * wed *)"
+  terraform_state_bucket_name = lookup(local.terraform_state_bucket_name, var.environment, null)
 }
 
 module "data_frontend_delivery" {

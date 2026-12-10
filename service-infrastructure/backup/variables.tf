@@ -19,6 +19,11 @@ variable "backup_frequency" {
   type = string
 }
 
+variable "terraform_state_bucket_name" {
+  description = "Name of the environment's terraform state S3 bucket to back up."
+  type        = string
+}
+
 variable "prefix" {
   type = string
 }
