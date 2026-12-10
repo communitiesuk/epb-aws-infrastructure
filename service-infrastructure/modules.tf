@@ -1297,7 +1297,7 @@ module "backup-vault" {
     module.epb_data_user_credentials[0].dynamodb_arn
   ]
   kms_key_arn      = module.rds_kms_key.key_arn
-  backup_frequency = var.environment == "prod" ? "cron(01 4 * * ? *)" : "cron(01 4 ? * wed *)"
+  backup_frequency = var.environment == "prod" ? "cron(1 4 * * ? *)" : "cron(1 4 ? * wed *)"
 }
 
 module "data_frontend_delivery" {
