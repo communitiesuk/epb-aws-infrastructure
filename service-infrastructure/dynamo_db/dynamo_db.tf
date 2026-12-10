@@ -22,7 +22,7 @@ locals {
 }
 
 resource "aws_dynamodb_table" "v2" {
-  name           = "${var.table_name}-v2"
+  name           = var.table_name
   billing_mode   = "PROVISIONED"
   read_capacity  = 20
   write_capacity = 20
@@ -54,7 +54,7 @@ resource "aws_dynamodb_table" "v2" {
   }
 
   tags = {
-    Name        = "${var.table_name}-v2"
+    Name        = var.table_name
     Environment = var.environment
   }
 
@@ -70,7 +70,7 @@ resource "aws_dynamodb_table" "v2" {
 }
 
 resource "aws_dynamodb_global_secondary_index" "pk_index" {
-  table_name = "${var.table_name}-v2"
+  table_name = var.table_name
   index_name = "GSI1_PK_Index"
 
   projection {
@@ -94,7 +94,7 @@ resource "aws_dynamodb_global_secondary_index" "pk_index" {
 }
 
 resource "aws_dynamodb_global_secondary_index" "pk_index_full" {
-  table_name = aws_dynamodb_table.v2.name
+  table_name = var.table_name
   index_name = "GSI1_PK_Index_All"
 
   projection {
@@ -120,7 +120,7 @@ resource "aws_dynamodb_global_secondary_index" "pk_index_full" {
 resource "aws_appautoscaling_target" "user_credentials_table_v2_read_target" {
   max_capacity       = local.read_max_capacity
   min_capacity       = local.read_min_capacity
-  resource_id        = "table/${aws_dynamodb_table.v2.name}"
+  resource_id        = "table/${var.table_name}"
   scalable_dimension = "dynamodb:table:ReadCapacityUnits"
   service_namespace  = "dynamodb"
 }
@@ -128,7 +128,7 @@ resource "aws_appautoscaling_target" "user_credentials_table_v2_read_target" {
 resource "aws_appautoscaling_target" "user_credentials_table_v2_write_target" {
   max_capacity       = local.write_max_capacity
   min_capacity       = local.write_min_capacity
-  resource_id        = "table/${aws_dynamodb_table.v2.name}"
+  resource_id        = "table/${var.table_name}"
   scalable_dimension = "dynamodb:table:WriteCapacityUnits"
   service_namespace  = "dynamodb"
 }
@@ -169,7 +169,7 @@ resource "aws_appautoscaling_target" "user_credentials_v2_gsi_read_target" {
   for_each           = local.gsi_names
   max_capacity       = local.read_max_capacity
   min_capacity       = local.read_min_capacity
-  resource_id        = "table/${aws_dynamodb_table.v2.name}/index/${each.value}"
+  resource_id        = "table/${var.table_name}/index/${each.value}"
   scalable_dimension = "dynamodb:index:ReadCapacityUnits"
   service_namespace  = "dynamodb"
 }
@@ -178,7 +178,7 @@ resource "aws_appautoscaling_target" "user_credentials_v2_gsi_write_target" {
   for_each           = local.gsi_names
   max_capacity       = local.write_max_capacity
   min_capacity       = local.write_min_capacity
-  resource_id        = "table/${aws_dynamodb_table.v2.name}/index/${each.value}"
+  resource_id        = "table/${var.table_name}/index/${each.value}"
   scalable_dimension = "dynamodb:index:WriteCapacityUnits"
   service_namespace  = "dynamodb"
 }
