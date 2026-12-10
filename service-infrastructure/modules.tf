@@ -1,8 +1,7 @@
 locals {
-  db_subnet                            = var.environment == "stag" ? module.networking.private_subnet_group_name : module.networking.private_db_subnet_group_name
-  dwh_security_groups                  = [module.warehouse_application.ecs_security_group_id, module.bastion.security_group_id, module.warehouse_scheduled_tasks_application.ecs_security_group_id, module.warehouse_api_application.ecs_security_group_id, module.data_warehouse_glue[0].glue_security_group_id]
-  data_service_url                     = replace(var.data_service_url, ".digital", "")
-  user_credentials_dynamodb_table_name = "${local.prefix}-user-credentials-v2"
+  db_subnet           = var.environment == "stag" ? module.networking.private_subnet_group_name : module.networking.private_db_subnet_group_name
+  dwh_security_groups = [module.warehouse_application.ecs_security_group_id, module.bastion.security_group_id, module.warehouse_scheduled_tasks_application.ecs_security_group_id, module.warehouse_api_application.ecs_security_group_id, module.data_warehouse_glue[0].glue_security_group_id]
+  data_service_url    = replace(var.data_service_url, ".digital", "")
 }
 
 module "account_security" {
@@ -622,7 +621,7 @@ module "warehouse_scheduled_tasks_application" {
   container_port    = 80
   egress_ports      = [80, 443, 5432, var.parameters["LOGSTASH_PORT"]]
   environment_variables = {
-    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : local.user_credentials_dynamodb_table_name
+    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : try(module.epb_data_user_credentials[0].table_v2_name, "none")
     "KMS_KEY_ID" : module.data_frontend_kms_key.key_arn
     "DATA_SERVICE_URL" : var.data_service_url
   }
@@ -736,7 +735,7 @@ module "data_frontend_application" {
   egress_ports                       = [80, 443, 5432, var.parameters["LOGSTASH_PORT"]]
   environment_variables = {
     "AWS_S3_USER_DATA_BUCKET_NAME" : module.user_data.bucket_name
-    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : local.user_credentials_dynamodb_table_name
+    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : module.epb_data_user_credentials[0].table_v2_name
     "PUBLISHED_DWH_API_URL" : "https://api.${local.data_service_url}"
     "KMS_KEY_ID" : module.data_frontend_kms_key.key_arn
   }
@@ -866,12 +865,12 @@ module "warehouse_api_application" {
   egress_ports   = [80, 443, 5432, var.parameters["LOGSTASH_PORT"]]
   environment_variables = {
     "AWS_S3_USER_DATA_BUCKET_NAME" : module.user_data.bucket_name,
-    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : local.user_credentials_dynamodb_table_name
+    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : try(module.epb_data_user_credentials[0].table_v2_name, "none"),
   }
   secrets = {
     "DATABASE_URL" : module.secrets.secret_arns["RDS_WAREHOUSE_V2_READER_CONNECTION_STRING"],
     "EPB_AUTH_CLIENT_ID" : module.parameter_store.parameter_arns["WAREHOUSE_EPB_AUTH_CLIENT_ID"],
-    "EPB_AUTH_CLIENT_SECRET" : module.parameter_store.parameter_arns["WAREHOUSE_EPB_AUTH_CLIENT_SECRET"],
+    "EPB_AUTH_CLIENT_SECRET" : module.parameter_store.parameter_arns["WAREHOUSE_EPB_AUTH_CLIENT_SECRET"]
     "EPB_AUTH_SERVER" : module.secrets.secret_arns["EPB_AUTH_SERVER"],
     "EPB_UNLEASH_URI" : module.secrets.secret_arns["EPB_UNLEASH_URI"]
   }
@@ -1384,7 +1383,7 @@ module "epb_data_user_credentials" {
   source          = "./dynamo_db"
   prefix          = local.prefix
   environment     = var.environment
-  table_name      = local.user_credentials_dynamodb_table_name
+  table_name      = "${local.prefix}-user-credentials"
   region          = var.region
   vpc_id          = module.networking.vpc_id
   route_table_ids = module.networking.route_table_ids
