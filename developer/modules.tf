@@ -50,7 +50,7 @@ module "tech_docs" {
   logs_bucket_url        = module.logging.logs_bucket_url
 }
 
-module "api-docs" {
+module "api_docs" {
   source          = "./api-docs"
   ci_account_id   = var.ci_account_id
   domain_name     = var.domain_name
