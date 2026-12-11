@@ -24,7 +24,7 @@ resource "aws_cloudfront_distribution" "tech_docs_s3_distribution" {
   default_root_object = "index.html"
 
   default_cache_behavior {
-    allowed_methods  = ["GET", "HEAD"]
+    allowed_methods  = ["HEAD", "DELETE", "POST", "GET", "OPTIONS", "PUT", "PATCH"]
     cached_methods   = ["GET", "HEAD"]
     target_origin_id = "S3-${var.bucket_name}"
 
@@ -35,11 +35,13 @@ resource "aws_cloudfront_distribution" "tech_docs_s3_distribution" {
         forward = "all"
       }
     }
-    viewer_protocol_policy = "redirect-to-https"
-    min_ttl                = 0
-    default_ttl            = 3600
-    max_ttl                = 86400
 
+    viewer_protocol_policy = "redirect-to-https"
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.this.arn
+    }
   }
 
   # If there is a 404, return index.html with a HTTP 200 Response
@@ -64,25 +66,6 @@ resource "aws_cloudfront_distribution" "tech_docs_s3_distribution" {
     acm_certificate_arn      = aws_acm_certificate.cert-cdn.arn
     minimum_protocol_version = "TLSv1.2_2021"
     ssl_support_method       = "sni-only"
-  }
-
-
-  ordered_cache_behavior {
-    allowed_methods        = ["HEAD", "DELETE", "POST", "GET", "OPTIONS", "PUT", "PATCH"]
-    cached_methods         = ["GET", "HEAD"]
-    path_pattern           = "*"
-    target_origin_id       = "S3-${var.bucket_name}"
-    viewer_protocol_policy = "allow-all"
-    forwarded_values {
-      query_string = true
-      cookies {
-        forward = "all"
-      }
-    }
-    function_association {
-      event_type   = "viewer-request"
-      function_arn = aws_cloudfront_function.this.arn
-    }
   }
 
   logging_config {
