@@ -2,6 +2,11 @@ locals {
   db_subnet           = var.environment == "stag" ? module.networking.private_subnet_group_name : module.networking.private_db_subnet_group_name
   dwh_security_groups = [module.warehouse_application.ecs_security_group_id, module.bastion.security_group_id, module.warehouse_scheduled_tasks_application.ecs_security_group_id, module.warehouse_api_application.ecs_security_group_id, module.data_warehouse_glue[0].glue_security_group_id]
   data_service_url    = replace(var.data_service_url, ".digital", "")
+  terraform_state_bucket_name_list = {
+    intg = "epbr-integration-terraform-state"
+    stag = "epbr-staging-terraform-state"
+    prod = "epbr-production-terraform-state"
+  }
 }
 
 module "account_security" {
@@ -1288,12 +1293,13 @@ module "backup-vault" {
     [{ account_id = var.backup_account_id }],
     var.environment == "intg" ? [{ account_id = var.dev_account_id }] : []
   )
-  databases_to_backup_arn = [
+  resources_to_backup_arn = [
     module.register_api_database_v2.rds_db_arn,
     module.auth_database_v2.rds_db_arn,
     module.toggles_database_v2.rds_db_arn,
     module.warehouse_database_v2.rds_db_arn,
-    module.epb_data_user_credentials[0].dynamodb_arn
+    module.epb_data_user_credentials[0].dynamodb_arn,
+    "arn:aws:s3:::${lookup(local.terraform_state_bucket_name_list, var.environment, null)}"
   ]
   kms_key_arn      = module.rds_kms_key.key_arn
   backup_frequency = var.environment == "prod" ? "cron(1 4 * * ? *)" : "cron(1 4 ? * wed *)"

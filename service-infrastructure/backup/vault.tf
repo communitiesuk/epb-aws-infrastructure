@@ -59,7 +59,7 @@ resource "aws_backup_selection" "this" {
   name         = "resource_assignment"
   plan_id      = aws_backup_plan.this.id
 
-  resources = var.databases_to_backup_arn
+  resources = var.resources_to_backup_arn
 }
 
 resource "aws_iam_role" "this" {
@@ -86,4 +86,14 @@ resource "aws_iam_role_policy_attachment" "attach-backup-policy" {
 resource "aws_iam_role_policy_attachment" "attach-restore-policy" {
   role       = aws_iam_role.this.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores"
+}
+
+resource "aws_iam_role_policy_attachment" "attach-s3-backup-policy" {
+  role       = aws_iam_role.this.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSBackupServiceRolePolicyForS3Backup"
+}
+
+resource "aws_iam_role_policy_attachment" "attach-s3-restore-policy" {
+  role       = aws_iam_role.this.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSBackupServiceRolePolicyForS3Restore"
 }

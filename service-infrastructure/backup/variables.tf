@@ -11,7 +11,7 @@ variable "external_backup_vaults" {
   default = []
 }
 
-variable "databases_to_backup_arn" {
+variable "resources_to_backup_arn" {
   type = list(string)
 }
 
