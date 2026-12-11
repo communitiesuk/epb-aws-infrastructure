@@ -39,10 +39,4 @@ provider "aws" {
 locals {
   prefix     = "epb-${var.environment}"
   redis_port = 6379
-
-  terraform_state_bucket_name = {
-    intg = "epbr-integration-terraform-state"
-    stag = "epbr-staging-terraform-state"
-    prod = "epbr-production-terraform-state"
-  }
 }

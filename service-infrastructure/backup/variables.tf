@@ -11,17 +11,12 @@ variable "external_backup_vaults" {
   default = []
 }
 
-variable "databases_to_backup_arn" {
+variable "resources_to_backup_arn" {
   type = list(string)
 }
 
 variable "backup_frequency" {
   type = string
-}
-
-variable "terraform_state_bucket_name" {
-  description = "Name of the environment's terraform state S3 bucket to back up."
-  type        = string
 }
 
 variable "prefix" {

@@ -59,38 +59,7 @@ resource "aws_backup_selection" "this" {
   name         = "resource_assignment"
   plan_id      = aws_backup_plan.this.id
 
-  resources = var.databases_to_backup_arn
-}
-
-resource "aws_backup_plan" "terraform_state" {
-  count = var.terraform_state_bucket_name != null ? 1 : 0
-  name  = "${var.prefix}-terraform-state-backup-plan"
-
-  rule {
-    rule_name         = "${var.prefix}-terraform-state-backup-rule"
-    target_vault_name = aws_backup_vault.this.name
-    schedule          = var.backup_frequency
-
-    lifecycle {
-      delete_after = 14
-    }
-
-    copy_action {
-      destination_vault_arn = "arn:aws:backup:eu-west-2:${var.backup_account_id}:backup-vault:${var.backup_account_vault_name}"
-      lifecycle {
-        delete_after = 14
-      }
-    }
-  }
-}
-
-resource "aws_backup_selection" "terraform_state" {
-  count        = var.terraform_state_bucket_name != null ? 1 : 0
-  iam_role_arn = aws_iam_role.this.arn
-  name         = "terraform_state_resource_assignment"
-  plan_id      = aws_backup_plan.terraform_state[0].id
-
-  resources = ["arn:aws:s3:::${var.terraform_state_bucket_name}"]
+  resources = var.resources_to_backup_arn
 }
 
 resource "aws_iam_role" "this" {
@@ -121,10 +90,10 @@ resource "aws_iam_role_policy_attachment" "attach-restore-policy" {
 
 resource "aws_iam_role_policy_attachment" "attach-s3-backup-policy" {
   role       = aws_iam_role.this.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForS3Backup"
+  policy_arn = "arn:aws:iam::aws:policy/AWSBackupServiceRolePolicyForS3Backup"
 }
 
 resource "aws_iam_role_policy_attachment" "attach-s3-restore-policy" {
   role       = aws_iam_role.this.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForS3Restore"
+  policy_arn = "arn:aws:iam::aws:policy/AWSBackupServiceRolePolicyForS3Restore"
 }
