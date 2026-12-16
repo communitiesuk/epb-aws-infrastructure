@@ -61,18 +61,3 @@ resource "aws_iam_user_policy_attachment" "team" {
   policy_arn = aws_iam_policy.s3_read.arn
   user       = aws_iam_user.user.name
 }
-
-moved {
-  from = aws_iam_user.open_data_team_user
-  to   = aws_iam_user.user
-}
-
-moved {
-  from = aws_iam_access_key.open_data_team_access_key
-  to   = aws_iam_access_key.access_key
-}
-
-moved {
-  from = aws_iam_user_policy_attachment.open_data_team
-  to   = aws_iam_user_policy_attachment.team
-}
