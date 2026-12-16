@@ -72,7 +72,6 @@ parameters = {
   "VALID_NON_DOMESTIC_SCHEMAS" : ""
   "WAREHOUSE_EPB_AUTH_CLIENT_ID" : ""
   "WAREHOUSE_EPB_AUTH_CLIENT_SECRET" : ""
-  "GTM_PROPERTY_FINDING" : ""
 }
 postgres_versions = {
   addressing     = ""
