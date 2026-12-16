@@ -208,11 +208,11 @@ module "parameter_store" {
       tier  = "Advanced"
     }
     "NOTIFY_CLIENT_API_KEY" : {
-      type  = "String"
+      type  = "SecureString"
       value = var.parameters["NOTIFY_CLIENT_API_KEY"]
     }
     "NOTIFY_EMAIL_RECIPIENT" : {
-      type  = "String"
+      type  = "SecureString"
       value = var.parameters["NOTIFY_EMAIL_RECIPIENT"]
     }
     "NOTIFY_TEMPLATE_ID" : {
@@ -224,11 +224,11 @@ module "parameter_store" {
       value = var.parameters["NOTIFY_OPT_OUT_TEMPLATE_ID"]
     }
     "NOTIFY_OPT_OUT_EMAIL_RECIPIENT" : {
-      type  = "String"
+      type  = "SecureString"
       value = var.parameters["NOTIFY_OPT_OUT_EMAIL_RECIPIENT"]
     }
     "NOTIFY_DATA_API_KEY" : {
-      type  = "String"
+      type  = "SecureString"
       value = var.parameters["NOTIFY_DATA_API_KEY"]
     }
     "NOTIFY_DATA_DOWNLOAD_TEMPLATE_ID" : {
