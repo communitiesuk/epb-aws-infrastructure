@@ -44,7 +44,7 @@ module "tech_docs" {
   source                 = "./tech-docs"
   ci_account_id          = var.ci_account_id
   ci_role_id             = module.ci_role.ci_role_id
-  login_credentials_hash = var.login_credentials_hash
+  login_credentials_hash = base64encode("${var.tech_docs_credentials.username}:${var.tech_docs_credentials.password}")
   domain_name            = var.domain_name
   waf_acl_arn            = module.waf.waf_acl_arn
   logs_bucket_url        = module.logging.logs_bucket_url

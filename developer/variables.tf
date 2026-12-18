@@ -6,8 +6,12 @@ variable "integration_account_id" {
   type = string
 }
 
-variable "login_credentials_hash" {
-  type = string
+variable "tech_docs_credentials" {
+  type = object({
+    username = string
+    password = string
+  })
+  sensitive = true
 }
 
 variable "domain_name" {

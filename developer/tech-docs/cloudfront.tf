@@ -81,5 +81,7 @@ resource "aws_cloudfront_function" "this" {
   comment = "basic web authentication for cnd"
   runtime = "cloudfront-js-1.0"
   publish = true
-  code    = templatefile("${path.module}/function.js", { LOGIN_CREDENTIALS_HASH = var.login_credentials_hash })
+  code = templatefile("${path.module}/function.js", {
+    LOGIN_CREDENTIALS_HASH = var.login_credentials_hash
+  })
 }
