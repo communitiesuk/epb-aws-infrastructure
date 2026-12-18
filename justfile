@@ -474,3 +474,9 @@ list-vpc-identifiers profile="$AWS_PROFILE": _ensure_aws_profile
 
     echo "Determining VPC identifier with profile {{profile}}"
     aws-vault exec {{profile}} -- aws ec2 describe-vpcs --query 'Vpcs[*].VpcId' --output text
+
+docker-aws-ecr-login profile="$AWS_PROFILE": _ensure_aws_profile
+    #!/usr/bin/env bash
+
+    ACCOUNT_ID=$(aws-vault exec {{profile}} -- aws sts get-caller-identity --query Account --output text)
+    aws-vault exec {{profile}} -- aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin "${ACCOUNT_ID}.dkr.ecr.eu-west-2.amazonaws.com"
