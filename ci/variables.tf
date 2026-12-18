@@ -71,11 +71,10 @@ variable "parameters" {
   sensitive   = true
 }
 
-variable "docker_hub_access_token" {
-  type      = string
+variable "docker_hub_credentials" {
+  type = object({
+    organisation = string
+    access_token = string
+  })
   sensitive = true
-}
-
-variable "docker_hub_organisation" {
-  type = string
 }

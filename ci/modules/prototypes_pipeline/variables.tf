@@ -68,11 +68,10 @@ variable "developer_prefix" {
   type = string
 }
 
-variable "docker_hub_access_token" {
-  type      = string
-  sensitive = true
+variable "docker_hub_access_token_parameter_name" {
+  type = string
 }
 
-variable "docker_hub_organisation" {
+variable "docker_hub_organisation_parameter_name" {
   type = string
 }

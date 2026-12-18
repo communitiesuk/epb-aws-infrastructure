@@ -346,25 +346,25 @@ module "dwh_api_docs_pipeline" {
 }
 
 module "prototypes_pipeline" {
-  artefact_bucket         = module.artefact.codepipeline_bucket
-  artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
-  codebuild_role_arn      = module.codebuild_role.aws_codebuild_role_arn
-  codestar_connection_arn = module.codestar_connection.codestar_connection_arn
-  github_branch           = "main"
-  github_repository       = "epb-prototypes"
-  github_organisation     = var.github_organisation
-  region                  = var.region
-  source                  = "./modules/prototypes_pipeline"
-  dev_account_id          = var.account_ids["developer"]
-  ecs_cluster_name        = "prototypes-cluster"
-  ecs_service_name        = "prototypes"
-  app_ecr_name            = "prototypes-ecr"
-  aws_codebuild_image     = var.aws_amd_codebuild_image
-  app_image_name          = "prototypes-image"
-  codebuild_image_ecr_url = module.app_test_image_pipeline.image_repository_url
-  developer_prefix        = var.developer_prefix
-  docker_hub_access_token = var.docker_hub_access_token
-  docker_hub_organisation = var.docker_hub_organisation
+  artefact_bucket                        = module.artefact.codepipeline_bucket
+  artefact_bucket_arn                    = module.artefact.codepipeline_bucket_arn
+  codebuild_role_arn                     = module.codebuild_role.aws_codebuild_role_arn
+  codestar_connection_arn                = module.codestar_connection.codestar_connection_arn
+  github_branch                          = "main"
+  github_repository                      = "epb-prototypes"
+  github_organisation                    = var.github_organisation
+  region                                 = var.region
+  source                                 = "./modules/prototypes_pipeline"
+  dev_account_id                         = var.account_ids["developer"]
+  ecs_cluster_name                       = "prototypes-cluster"
+  ecs_service_name                       = "prototypes"
+  app_ecr_name                           = "prototypes-ecr"
+  aws_codebuild_image                    = var.aws_amd_codebuild_image
+  app_image_name                         = "prototypes-image"
+  codebuild_image_ecr_url                = module.app_test_image_pipeline.image_repository_url
+  developer_prefix                       = var.developer_prefix
+  docker_hub_access_token_parameter_name = module.parameters.parameters.DOCKER_HUB_ACCESS_TOKEN.name
+  docker_hub_organisation_parameter_name = module.parameters.parameters.DOCKER_HUB_ORGANISATION.name
 }
 
 module "view-models-pipeline" {
@@ -424,6 +424,14 @@ module "parameters" {
     EPB_TEAM_MAIN_SLACK_URL : {
       type  = "SecureString"
       value = var.parameters["EPB_TEAM_MAIN_SLACK_URL"]
+    }
+    DOCKER_HUB_ORGANISATION : {
+      type  = "SecureString"
+      value = var.docker_hub_credentials.organisation
+    }
+    DOCKER_HUB_ACCESS_TOKEN : {
+      type  = "SecureString"
+      value = var.docker_hub_credentials.access_token
     }
   }
 }

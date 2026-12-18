@@ -18,6 +18,7 @@ resource "aws_codebuild_project" "this" {
       content {
         name  = environment_variable.value["name"]
         value = environment_variable.value["value"]
+        type  = environment_variable.value["type"]
       }
     }
   }
