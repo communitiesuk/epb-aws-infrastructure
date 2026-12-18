@@ -7,7 +7,7 @@ module "parameters" {
   source = "./parameter_store"
   parameters = {
     "PROTOTYPES_PASSWORD" : {
-      type  = "String"
+      type  = "SecureString"
       value = var.parameters["PROTOTYPES_PASSWORD"]
     }
     EPB_TEAM_MAIN_SLACK_URL : {
