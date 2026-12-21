@@ -69,11 +69,6 @@ variable "waf_acl_arn" {
   description = "Web ACL ARN for WAF. This should be in the us-east-1 region"
 }
 
-variable "waf_alb_acl_arn" {
-  type        = string
-  description = "Web ACL ARN for ALBs in the regional (eu-west) region"
-}
-
 variable "path_based_routing_overrides" {
   type = list(object({
     path_pattern     = list(string)

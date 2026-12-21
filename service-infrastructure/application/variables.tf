@@ -93,7 +93,6 @@ variable "front_door_config" {
     cdn_include_static_error_pages = optional(bool)
     error_pages_bucket_name        = optional(string)
     waf_acl_arn                    = string
-    waf_alb_acl_arn                = string
     public_subnet_ids              = list(string)
     path_based_routing_overrides = list(object({
       path_pattern     = list(string)
@@ -108,6 +107,7 @@ variable "front_door_config" {
 
   default = null
 }
+
 
 variable "enable_execute_command" {
   type    = bool

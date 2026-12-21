@@ -71,11 +71,6 @@ module "waf" {
   allowed_ipv6_addresses   = [for ip in var.permitted_ipv6_addresses : ip["ip_address"]]
 }
 
-module "waf_alb" {
-  source = "./waf_alb"
-  prefix = local.prefix
-}
-
 module "onelogin_keys" {
   source = "./tls_key"
   count  = 1
@@ -385,7 +380,6 @@ module "toggles_application" {
     cdn_cache_ttl                = 0
     cdn_aliases                  = toset(["toggles.${var.domain_name}"])
     waf_acl_arn                  = module.waf.waf_acl_arn
-    waf_alb_acl_arn              = module.waf_alb.waf_acl_arn
     public_subnet_ids            = module.networking.public_subnet_ids
     path_based_routing_overrides = []
     extra_lb_target_groups       = 0
@@ -434,7 +428,6 @@ module "auth_application" {
     cdn_cache_ttl                = 0
     cdn_aliases                  = toset(["auth.${var.domain_name}"])
     waf_acl_arn                  = module.waf.waf_acl_arn
-    waf_alb_acl_arn              = module.waf_alb.waf_acl_arn
     public_subnet_ids            = module.networking.public_subnet_ids
     path_based_routing_overrides = []
     extra_lb_target_groups       = 1
@@ -516,7 +509,6 @@ module "register_api_application" {
     cdn_cached_methods  = ["GET", "HEAD", "OPTIONS"]
     cdn_cache_ttl       = 0
     cdn_aliases         = toset(["api.${var.domain_name}"])
-    waf_alb_acl_arn     = module.waf_alb.waf_acl_arn
     waf_acl_arn         = module.waf.waf_acl_arn
     public_subnet_ids   = module.networking.public_subnet_ids
     path_based_routing_overrides = [
@@ -718,7 +710,6 @@ module "frontend_application" {
       var.get_service_url
     ])
     waf_acl_arn                    = module.waf.waf_acl_arn
-    waf_alb_acl_arn                = module.waf_alb.waf_acl_arn
     public_subnet_ids              = module.networking.public_subnet_ids
     path_based_routing_overrides   = []
     extra_lb_target_groups         = 0
@@ -799,7 +790,6 @@ module "data_frontend_application" {
       var.data_service_url,
     ])
     waf_acl_arn                    = module.waf.waf_acl_arn
-    waf_alb_acl_arn                = module.waf_alb.waf_acl_arn
     public_subnet_ids              = module.networking.public_subnet_ids
     path_based_routing_overrides   = []
     extra_lb_target_groups         = 0
@@ -930,7 +920,6 @@ module "warehouse_api_application" {
     path_based_routing_overrides   = []
     ssl_certificate_arn            = module.ssl_certificate_epb_data.certificate_arn
     waf_acl_arn                    = module.waf.waf_acl_arn
-    waf_alb_acl_arn                = module.waf_alb.waf_acl_arn
   }
   task_max_capacity                = var.task_max_capacity
   task_desired_capacity            = var.task_desired_capacity

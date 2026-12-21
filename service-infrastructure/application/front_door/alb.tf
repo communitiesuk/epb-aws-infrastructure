@@ -142,8 +142,3 @@ resource "aws_lb_listener_rule" "forward_path_based_overrides" {
     }
   }
 }
-
-resource "aws_wafv2_web_acl_association" "public" {
-  resource_arn = aws_lb.public.arn
-  web_acl_arn  = var.waf_alb_acl_arn
-}
