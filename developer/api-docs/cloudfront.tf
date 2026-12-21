@@ -68,3 +68,8 @@ resource "aws_cloudfront_distribution" "api_docs_s3_distribution" {
     prefix          = "${var.bucket_name}-cloudfront"
   }
 }
+
+resource "aws_shield_protection" "cdn" {
+  name         = "${var.bucket_name}-cdn-protection"
+  resource_arn = aws_cloudfront_distribution.api_docs_s3_distribution.arn
+}

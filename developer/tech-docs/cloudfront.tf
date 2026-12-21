@@ -76,6 +76,11 @@ resource "aws_cloudfront_distribution" "tech_docs_s3_distribution" {
 
 }
 
+resource "aws_shield_protection" "cdn" {
+  name         = "${var.prefix}-cdn-protection"
+  resource_arn = aws_cloudfront_distribution.tech_docs_s3_distribution.arn
+}
+
 resource "aws_cloudfront_function" "this" {
   name    = "website-authentication"
   comment = "basic web authentication for cnd"
