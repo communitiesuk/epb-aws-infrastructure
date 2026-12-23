@@ -1291,7 +1291,7 @@ module "backup_vault" {
   prefix = local.prefix
   external_backup_vaults = concat(
     [{ account_id = var.backup_account_id }],
-    var.environment == "intg" ? [{ account_id = var.dev_account_id }] : []
+    contains(["intg", "sand"], var.environment) ? [{ account_id = var.dev_account_id }] : []
   )
   resources_to_backup_arn = [
     module.register_api_database_v2.rds_db_arn,
