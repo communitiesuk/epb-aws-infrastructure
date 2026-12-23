@@ -1286,7 +1286,7 @@ module "data_frontend_delivery_kms_key" {
   enable_sns_kms_key_policy = true
 }
 
-module "backup-vault" {
+module "backup_vault" {
   source = "./backup"
   prefix = local.prefix
   external_backup_vaults = concat(
