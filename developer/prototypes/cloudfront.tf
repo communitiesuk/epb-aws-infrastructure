@@ -69,3 +69,8 @@ resource "aws_cloudfront_distribution" "prototypes_distribution" {
     aws_alb_listener_rule.this
   ]
 }
+
+resource "aws_shield_protection" "cdn" {
+  name         = "${var.prefix}-cdn-protection"
+  resource_arn = aws_cloudfront_distribution.prototypes_distribution.arn
+}
