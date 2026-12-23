@@ -1401,7 +1401,7 @@ module "epb_data_user_credentials" {
 }
 
 module "epb_dwh_api_swagger_docs" {
-  source         = "./dwh-api-docs"
+  source         = "./dwh_api_docs"
   bucket_name    = "${local.prefix}-dwh-api-swagger-docs"
   ci_account_id  = var.ci_account_id
   ci_role_id     = module.access.ci_role_id
