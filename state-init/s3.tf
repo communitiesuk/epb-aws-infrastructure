@@ -1,7 +1,11 @@
 resource "aws_s3_bucket" "epbr_s3_terraform_state" {
   bucket        = "epbr-${var.environment}-terraform-state"
   force_destroy = false
-  acl           = "private"
+}
+
+resource "aws_s3_bucket_acl" "epbr_s3_terraform_state_acl" {
+  bucket = aws_s3_bucket.epbr_s3_terraform_state.id
+  acl    = "private"
 }
 
 resource "aws_s3_bucket_versioning" "this" {
