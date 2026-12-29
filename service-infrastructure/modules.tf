@@ -626,7 +626,7 @@ module "warehouse_scheduled_tasks_application" {
   container_port    = 80
   egress_ports      = [80, 443, 5432, var.parameters["LOGSTASH_PORT"]]
   environment_variables = {
-    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : try(module.epb_data_user_credentials[0].table_v2_name, "none")
+    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : try(module.epb_data_user_credentials.table_v2_name, "none")
     "KMS_KEY_ID" : module.data_frontend_kms_key.key_arn
     "DATA_SERVICE_URL" : var.data_service_url
   }
@@ -648,7 +648,7 @@ module "warehouse_scheduled_tasks_application" {
   health_check_path    = "/healthcheck"
   additional_task_role_policy_arns = {
     "UserData_S3_access" : module.user_data.s3_write_access_policy_arn
-    "DynamoDB_User_Credentials_read_access" : module.epb_data_user_credentials[0].dynamodb_read_policy_arn
+    "DynamoDB_User_Credentials_read_access" : module.epb_data_user_credentials.dynamodb_read_policy_arn
   }
   aws_cloudwatch_log_group_id   = module.logging.cloudwatch_log_group_id
   aws_cloudwatch_log_group_name = module.logging.cloudwatch_log_group_name
@@ -740,7 +740,7 @@ module "data_frontend_application" {
   egress_ports                       = [80, 443, 5432, var.parameters["LOGSTASH_PORT"]]
   environment_variables = {
     "AWS_S3_USER_DATA_BUCKET_NAME" : module.user_data.bucket_name
-    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : module.epb_data_user_credentials[0].table_v2_name
+    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : module.epb_data_user_credentials.table_v2_name
     "PUBLISHED_DWH_API_URL" : "https://api.${local.data_service_url}"
     "KMS_KEY_ID" : module.data_frontend_kms_key.key_arn
   }
@@ -773,8 +773,8 @@ module "data_frontend_application" {
   additional_task_role_policy_arns = {
     "DataFrontendDelivery_SNS_access" : module.data_frontend_delivery[0].sns_write_access_policy_arn,
     "UseData_S3_access" : module.user_data.s3_read_access_policy_arn,
-    "DynamoDB_User_Credentials_write_access" : module.epb_data_user_credentials[0].dynamodb_write_policy_arn,
-    "DynamoDB_User_Credentials_read_access" : module.epb_data_user_credentials[0].dynamodb_read_policy_arn
+    "DynamoDB_User_Credentials_write_access" : module.epb_data_user_credentials.dynamodb_write_policy_arn,
+    "DynamoDB_User_Credentials_read_access" : module.epb_data_user_credentials.dynamodb_read_policy_arn
   }
   aws_cloudwatch_log_group_id   = module.logging.cloudwatch_log_group_id
   aws_cloudwatch_log_group_name = module.logging.cloudwatch_log_group_name
@@ -870,7 +870,7 @@ module "warehouse_api_application" {
   egress_ports   = [80, 443, 5432, var.parameters["LOGSTASH_PORT"]]
   environment_variables = {
     "AWS_S3_USER_DATA_BUCKET_NAME" : module.user_data.bucket_name,
-    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : try(module.epb_data_user_credentials[0].table_v2_name, "none"),
+    "EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME" : try(module.epb_data_user_credentials.table_v2_name, "none"),
   }
   secrets = {
     "DATABASE_URL" : module.secrets.secret_arns["RDS_WAREHOUSE_V2_READER_CONNECTION_STRING"],
@@ -892,8 +892,8 @@ module "warehouse_api_application" {
   health_check_path    = "/healthcheck"
   additional_task_role_policy_arns = {
     "UserData_S3_access" : module.user_data.s3_read_access_policy_arn
-    "DynamoDB_User_Credentials_read_access" : module.epb_data_user_credentials[0].dynamodb_read_policy_arn
-    "DynamoDB_User_Credentials_update_access" : module.epb_data_user_credentials[0].dynamodb_update_policy_arn
+    "DynamoDB_User_Credentials_read_access" : module.epb_data_user_credentials.dynamodb_read_policy_arn
+    "DynamoDB_User_Credentials_update_access" : module.epb_data_user_credentials.dynamodb_update_policy_arn
   }
   aws_cloudwatch_log_group_id        = module.logging.cloudwatch_log_group_id
   aws_cloudwatch_log_group_name      = module.logging.cloudwatch_log_group_name
@@ -1298,7 +1298,7 @@ module "backup_vault" {
     module.auth_database_v2.rds_db_arn,
     module.toggles_database_v2.rds_db_arn,
     module.warehouse_database_v2.rds_db_arn,
-    module.epb_data_user_credentials[0].dynamodb_arn,
+    module.epb_data_user_credentials.dynamodb_arn,
     "arn:aws:s3:::${lookup(local.terraform_state_bucket_name_list, var.environment, null)}"
   ]
   kms_key_arn      = module.rds_kms_key.key_arn
@@ -1385,7 +1385,6 @@ module "register_glue" {
 }
 
 module "epb_data_user_credentials" {
-  count           = 1
   source          = "./dynamo_db"
   prefix          = local.prefix
   environment     = var.environment
