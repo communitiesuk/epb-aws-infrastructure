@@ -59,7 +59,7 @@ module "postgres_test_image_pipeline" {
 
 }
 
-module "auth-server-pipeline" {
+module "auth_server_pipeline" {
   source                  = "./modules/auth_server_pipeline"
   codepipeline_bucket     = module.artefact.codepipeline_bucket
   artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
@@ -83,7 +83,7 @@ module "auth-server-pipeline" {
   aws_codebuild_image     = var.aws_amd_codebuild_image
 }
 
-module "auth-tools-pipeline" {
+module "auth_tools_pipeline" {
   source                  = "./modules/auth_tools_pipeline"
   artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
   codepipeline_bucket     = module.artefact.codepipeline_bucket
@@ -98,7 +98,7 @@ module "auth-tools-pipeline" {
   region                  = var.region
 }
 
-module "register-api-pipeline" {
+module "register_api_pipeline" {
   source                      = "./modules/register_api_pipeline"
   artefact_bucket_arn         = module.artefact.codepipeline_bucket_arn
   codepipeline_bucket         = module.artefact.codepipeline_bucket
@@ -142,7 +142,7 @@ module "performance_test_pipeline" {
   performance_test_branch     = var.performance_test_branch
 }
 
-module "frontend-pipeline" {
+module "frontend_pipeline" {
   source                  = "./modules/frontend_pipeline"
   artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
   codepipeline_bucket     = module.artefact.codepipeline_bucket
@@ -167,7 +167,7 @@ module "frontend-pipeline" {
   smoketests_branch       = var.smoketests_branch
 }
 
-module "data_frontend-pipeline" {
+module "data_frontend_pipeline" {
   source                  = "./modules/data_frontend_pipeline"
   artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
   codepipeline_bucket     = module.artefact.codepipeline_bucket
@@ -191,7 +191,7 @@ module "data_frontend-pipeline" {
 
 }
 
-module "addressing-pipeline" {
+module "addressing_pipeline" {
   source                  = "./modules/addressing_pipeline"
   codepipeline_bucket     = module.artefact.codepipeline_bucket
   artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
@@ -215,7 +215,7 @@ module "addressing-pipeline" {
   postgres_image_ecr_url  = module.postgres_test_image_pipeline.image_repository_url
 }
 
-module "data_warehouse-pipeline" {
+module "data_warehouse_pipeline" {
   source                  = "./modules/data_warehouse_pipeline"
   artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
   codepipeline_bucket     = module.artefact.codepipeline_bucket
@@ -242,7 +242,7 @@ module "data_warehouse-pipeline" {
   aws_codebuild_image     = var.aws_amd_codebuild_image
 }
 
-module "data_warehouse-glue-pipeline" {
+module "data_warehouse_glue_pipeline" {
   source                  = "./modules/data_warehouse_glue_pipeline"
   artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
   codepipeline_bucket     = module.artefact.codepipeline_bucket
@@ -261,7 +261,7 @@ module "data_warehouse-glue-pipeline" {
   account_ids             = var.account_ids
 }
 
-module "toggles-pipeline" {
+module "toggles_pipeline" {
   source                  = "./modules/toggles_pipeline"
   codepipeline_bucket     = module.artefact.codepipeline_bucket
   codebuild_role_arn      = module.codebuild_role.aws_codebuild_role_arn
@@ -299,7 +299,7 @@ module "restart_ecs_tasks_pipeline" {
   production_prefix   = var.production_prefix
 }
 
-module "cc-tray" {
+module "cc_tray" {
   source = "./modules/cc_tray"
 }
 
@@ -367,7 +367,7 @@ module "prototypes_pipeline" {
   docker_hub_organisation_parameter_name = module.parameters.parameters.DOCKER_HUB_ORGANISATION.name
 }
 
-module "view-models-pipeline" {
+module "view_models_pipeline" {
   source                  = "./modules/view_models_pipeline"
   artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
   codepipeline_bucket     = module.artefact.codepipeline_bucket
@@ -382,7 +382,7 @@ module "view-models-pipeline" {
   region                  = var.region
 }
 
-module "address-base-updater-pipeline" {
+module "address_base_updater_pipeline" {
   source                  = "./modules/address_base_updater_pipeline"
   codepipeline_bucket     = module.artefact.codepipeline_bucket
   artefact_bucket_arn     = module.artefact.codepipeline_bucket_arn
@@ -438,12 +438,12 @@ module "parameters" {
 
 module "scheduler" {
   source                         = "./modules/scheduler"
-  addressing_codepipeline_arn    = module.addressing-pipeline.addressing_codepipeline_arn
+  addressing_codepipeline_arn    = module.addressing_pipeline.addressing_codepipeline_arn
   aws_ruby_node_codepipeline_arn = module.app_test_image_pipeline.aws_ruby_node_codepipeline_arn
-  auth_server_codepipeline_arn   = module.auth-server-pipeline.auth_server_codepipeline_arn
-  data_frontend_codepipeline_arn = module.data_frontend-pipeline.data_frontend_codepipeline_arn
-  frontend_codepipeline_arn      = module.frontend-pipeline.frontend_codepipeline_arn
-  reg_api_codepipeline_arn       = module.register-api-pipeline.reg_api_codepipeline_arn
-  warehouse_codepipeline_arn     = module.data_warehouse-pipeline.warehouse_codepipeline_arn
+  auth_server_codepipeline_arn   = module.auth_server_pipeline.auth_server_codepipeline_arn
+  data_frontend_codepipeline_arn = module.data_frontend_pipeline.data_frontend_codepipeline_arn
+  frontend_codepipeline_arn      = module.frontend_pipeline.frontend_codepipeline_arn
+  reg_api_codepipeline_arn       = module.register_api_pipeline.reg_api_codepipeline_arn
+  warehouse_codepipeline_arn     = module.data_warehouse_pipeline.warehouse_codepipeline_arn
   postgres_codepipeline_arn      = module.postgres_test_image_pipeline.postgres_codepipeline_arn
 }
