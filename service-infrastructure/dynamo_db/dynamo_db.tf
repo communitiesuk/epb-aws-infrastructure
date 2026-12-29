@@ -39,11 +39,6 @@ resource "aws_dynamodb_table" "v2" {
     type = "S"
   }
 
-  attribute {
-    name = "GSI1_PK"
-    type = "S"
-  }
-
   point_in_time_recovery {
     enabled = true
   }
