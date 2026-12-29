@@ -3,13 +3,13 @@ terraform {
 
   required_providers {
     tls = {
+      version = "~>4.4"
       source  = "hashicorp/tls"
-      version = "4.1.0"
     }
 
     random = {
+      version = "~>3.9"
       source  = "hashicorp/random"
-      version = "3.4.3"
     }
   }
 }

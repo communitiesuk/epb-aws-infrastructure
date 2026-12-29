@@ -7,8 +7,8 @@ terraform {
       source  = "hashicorp/aws"
     }
     archive = {
+      version = "~>2.8"
       source  = "hashicorp/archive"
-      version = "2.3.0"
     }
 
   }
