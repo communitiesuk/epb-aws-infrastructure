@@ -22,6 +22,11 @@ variable "ci_account_id" {
   type = string
 }
 
+variable "ci_role_id" {
+  type    = string
+  default = null
+}
+
 variable "secrets" {
   type = map(string)
 }
@@ -220,4 +225,9 @@ variable "is_fluentbit_container_essential" {
 variable "parameter_filter" {
   type    = list(string)
   default = []
+}
+
+variable "assets_bucket" {
+  type    = bool
+  default = false
 }

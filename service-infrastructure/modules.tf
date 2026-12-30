@@ -675,6 +675,7 @@ module "warehouse_scheduled_tasks_application" {
 module "frontend_application" {
   source                             = "./application"
   ci_account_id                      = var.ci_account_id
+  ci_role_id                         = module.access.ci_role_id
   prefix                             = "${local.prefix}-frontend"
   region                             = var.region
   container_port                     = 3001
@@ -736,12 +737,14 @@ module "frontend_application" {
   fargate_weighting                = var.environment == "prod" ? { standard : 10, spot : 0 } : { standard : 0, spot : 10 }
   cloudwatch_ecs_events_arn        = module.logging.cloudwatch_ecs_events_arn
   is_fluentbit_container_essential = var.environment == "intg" ? true : false
+  assets_bucket                    = true
 }
 
 module "data_frontend_application" {
   count                              = 1
   source                             = "./application"
   ci_account_id                      = var.ci_account_id
+  ci_role_id                         = module.access.ci_role_id
   prefix                             = "${local.prefix}-data-frontend"
   region                             = var.region
   container_port                     = 3001
@@ -821,6 +824,7 @@ module "data_frontend_application" {
   fargate_weighting                = var.environment == "prod" ? { standard : 10, spot : 0 } : { standard : 0, spot : 10 }
   cloudwatch_ecs_events_arn        = module.logging.cloudwatch_ecs_events_arn
   is_fluentbit_container_essential = var.environment == "intg" ? true : false
+  assets_bucket                    = true
 }
 
 module "warehouse_application" {
