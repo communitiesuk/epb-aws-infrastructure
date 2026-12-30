@@ -57,6 +57,7 @@ module "codebuild_deploy_integration" {
     { name = "DOCKER_IMAGE_URI", value = "${var.account_ids["integration"]}.dkr.ecr.${var.region}.amazonaws.com/${var.integration_prefix}-${var.app_ecr_name}" },
     { name = "CLUSTER_NAME", value = "${var.integration_prefix}-${var.ecs_cluster_name}" },
     { name = "SERVICE_NAME", value = "${var.integration_prefix}-${var.ecs_service_name}" },
+    { name = "ASSET_BUCKET_NAME", value = "${var.integration_prefix}-${var.ecs_service_name}-assets" },
   ]
 }
 
@@ -72,6 +73,7 @@ module "codebuild_deploy_staging" {
     { name = "DOCKER_IMAGE_URI", value = "${var.account_ids["staging"]}.dkr.ecr.${var.region}.amazonaws.com/${var.staging_prefix}-${var.app_ecr_name}" },
     { name = "CLUSTER_NAME", value = "${var.staging_prefix}-${var.ecs_cluster_name}" },
     { name = "SERVICE_NAME", value = "${var.staging_prefix}-${var.ecs_service_name}" },
+    { name = "ASSET_BUCKET_NAME", value = "${var.staging_prefix}-${var.ecs_service_name}-assets" },
   ]
 }
 
@@ -102,5 +104,6 @@ module "codebuild_deploy_production" {
     { name = "DOCKER_IMAGE_URI", value = "${var.account_ids["production"]}.dkr.ecr.${var.region}.amazonaws.com/${var.production_prefix}-${var.app_ecr_name}" },
     { name = "CLUSTER_NAME", value = "${var.production_prefix}-${var.ecs_cluster_name}" },
     { name = "SERVICE_NAME", value = "${var.production_prefix}-${var.ecs_service_name}" },
+    { name = "ASSET_BUCKET_NAME", value = "${var.production_prefix}-${var.ecs_service_name}-assets" },
   ]
 }
