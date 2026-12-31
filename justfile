@@ -76,6 +76,7 @@ set-profile profile:
 
     if [ -z "$PROFILE" ]; then
         echo "profile {{profile}} does not exist. Run 'just add-profile {{profile}}' to add it."
+        exit 1
     else
         just _set-profile {{profile}}
     fi
@@ -226,7 +227,7 @@ tf-init path="." backend="" profile="$AWS_PROFILE": _ensure_aws_profile
     fi
 
 # does few things for convenience to start working with terraform against different environment. profile = environment unless specified. Profile must be one of 'integration', 'staging' or 'production' 
-tf-env environment profile="": _ensure_aws_profile
+tf-env environment profile="":
     #!/usr/bin/env bash
     if [ "{{profile}}" = "" ]; then
         PROFILE="{{environment}}"
@@ -239,6 +240,26 @@ tf-env environment profile="": _ensure_aws_profile
     just set-profile $PROFILE
     just tfvars-get service-infrastructure {{environment}} $PROFILE
     just tf-init service-infrastructure $BACKEND_CONFIG $PROFILE
+
+# setup for ci environment
+tf-env-ci profile="ci":
+    #!/usr/bin/env bash
+    set -e
+    AWS_PROFILE="{{profile}}"
+    echo "setting terraform workspace ci with profile $AWS_PROFILE and backend config backend_cicd.hcl"
+    just set-profile $AWS_PROFILE
+    just tfvars-get-ci
+    just tf-init ci backend_cicd.hcl $AWS_PROFILE
+
+# setup for developer environment
+tf-env-dev profile="development":
+    #!/usr/bin/env bash
+    set -e
+    AWS_PROFILE="{{profile}}"
+    echo "setting terraform workspace development with profile $AWS_PROFILE and backend config backend_developer.hcl"
+    just set-profile $AWS_PROFILE
+    just tfvars-get-dev
+    just tf-init developer backend_developer.hcl $AWS_PROFILE
 
 # Updates tfvars file in S3 with values from local file. environment should be one of 'integration', 'staging' or 'production'
 tfvars-put path="service-infrastructure" environment="integration": _ensure_aws_profile
@@ -253,7 +274,7 @@ tfvars-put path="service-infrastructure" environment="integration": _ensure_aws_
     printf "${bg_red}LOOSE LIPS SINK SHIPS!${clear}\n${green}Always run '${cyan}rm -f {*.tfvars,.*.tfvars}${green}' once you've applied your changes!\n\n"
 
 #Updates tfvars file in S3 with values from local file. environment is 'ci'
-tfvars-put-for-ci path="./ci": _ensure_aws_profile
+tfvars-put-ci path="./ci": _ensure_aws_profile
     #!/usr/bin/env bash
 
     cd {{path}} && aws-vault exec $AWS_PROFILE -- aws s3api put-object --bucket epbr-terraform-state --key .tfvars --body .auto.tfvars
@@ -279,8 +300,10 @@ tfvars-get path="service-infrastructure" environment="integration" profile="$AWS
     printf "${bg_red}CARELESS TALK COSTS LIVES!${clear}\n${green}Always run '${cyan}just tfvars-delete${green}' or '${cyan}rm -f {*.tfvars,.*.tfvars}${green}' once you've applied your changes!\n\n"
 
 # Updates local tfvars file for the ci with values stored in S3 bucket. environment is 'ci'
-tfvars-get-for-ci path="./ci": _ensure_aws_profile
+tfvars-get-ci path="./ci": _ensure_aws_profile
     #!/usr/bin/env bash
+
+    echo $AWS_PROFILE 
 
     cd {{path}}
     aws-vault exec $AWS_PROFILE -- aws s3api get-object --bucket epbr-terraform-state --key .tfvars .auto.tfvars
@@ -352,6 +375,13 @@ tfsec minimum_severity="HIGH":
     #!/usr/bin/env bash
 
     tfsec --minimum-severity {{minimum_severity}}
+
+# Sign into the ECR for the account in your current profile
+docker-aws-ecr-login profile="$AWS_PROFILE": _ensure_aws_profile
+    #!/usr/bin/env bash
+
+    ACCOUNT_ID=$(aws-vault exec {{profile}} -- aws sts get-caller-identity --query Account --output text)
+    aws-vault exec {{profile}} -- aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin "${ACCOUNT_ID}.dkr.ecr.eu-west-2.amazonaws.com"
 
 # Deploys docker image to ECR. Requires docker to be running. If dockerfile_path is not specified, it attempts to use existing image. dockerfile_path should be absolute path to directory containing dockerfile. Required for the toggles application or if you don't want to use a Paketo built image.
 service-update-with-docker-image image_name service_name dockerfile_path="": _ensure_aws_profile
@@ -474,9 +504,3 @@ list-vpc-identifiers profile="$AWS_PROFILE": _ensure_aws_profile
 
     echo "Determining VPC identifier with profile {{profile}}"
     aws-vault exec {{profile}} -- aws ec2 describe-vpcs --query 'Vpcs[*].VpcId' --output text
-
-docker-aws-ecr-login profile="$AWS_PROFILE": _ensure_aws_profile
-    #!/usr/bin/env bash
-
-    ACCOUNT_ID=$(aws-vault exec {{profile}} -- aws sts get-caller-identity --query Account --output text)
-    aws-vault exec {{profile}} -- aws ecr get-login-password --region eu-west-2 | docker login --username AWS --password-stdin "${ACCOUNT_ID}.dkr.ecr.eu-west-2.amazonaws.com"
