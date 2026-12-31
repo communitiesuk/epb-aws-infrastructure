@@ -6,7 +6,6 @@ resource "aws_lb" "public" {
   subnets                    = aws_subnet.public_subnet[*].id
   drop_invalid_header_fields = true
   enable_deletion_protection = false
-
 }
 
 resource "aws_lb_target_group" "public" {
@@ -74,4 +73,9 @@ resource "aws_alb_listener_rule" "this" {
       values           = [random_password.cloudfront_origin_header.result]
     }
   }
+}
+
+resource "aws_wafv2_web_acl_association" "public" {
+  resource_arn = aws_lb.public.arn
+  web_acl_arn  = var.waf_alb_acl_arn
 }

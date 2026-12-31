@@ -29,6 +29,11 @@ variable "waf_acl_arn" {
   type = string
 }
 
+variable "waf_alb_acl_arn" {
+  type        = string
+  description = "Web ACL ARN for ALBs in the regional (eu-west) region"
+}
+
 variable "logs_bucket_url" {
   type = string
 }

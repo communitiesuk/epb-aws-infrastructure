@@ -37,6 +37,7 @@ module "prototypes" {
   }
   domain_name     = var.domain_name
   waf_acl_arn     = module.waf.waf_acl_arn
+  waf_alb_acl_arn = module.waf_alb.waf_acl_arn
   logs_bucket_url = module.logging.logs_bucket_url
 }
 
@@ -96,5 +97,10 @@ module "waf" {
   providers = {
     aws = aws.us-east
   }
+  prefix = "developer"
+}
+
+module "waf_alb" {
+  source = "./waf_alb"
   prefix = "developer"
 }
