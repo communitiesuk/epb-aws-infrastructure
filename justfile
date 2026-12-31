@@ -241,7 +241,7 @@ tf-env environment profile="": _ensure_aws_profile
     just tf-init service-infrastructure $BACKEND_CONFIG $PROFILE
 
 # Updates tfvars file in S3 with values from local file. environment should be one of 'integration', 'staging' or 'production'
-tfvars-put path="." environment="integration": _ensure_aws_profile
+tfvars-put path="service-infrastructure" environment="integration": _ensure_aws_profile
     #!/usr/bin/env bash
 
     cd {{path}} && aws-vault exec $AWS_PROFILE -- aws s3api put-object --bucket epbr-{{environment}}-terraform-state --key .tfvars --body {{environment}}.tfvars
@@ -265,7 +265,7 @@ tfvars-put-for-ci path="./ci": _ensure_aws_profile
     printf "${bg_red}KEEP MUM - THE WORLD HAS EARS!${clear}\n${green}Always run '${cyan}rm -f {*.tfvars,.*.tfvars}${green}' once you've applied your changes!\n\n"
 
 # Updates local tfvars file with values stored in S3 bucket. environment should be one of 'integration', 'staging' or 'production'
-tfvars-get path="." environment="integration" profile="$AWS_PROFILE": _ensure_aws_profile
+tfvars-get path="service-infrastructure" environment="integration" profile="$AWS_PROFILE": _ensure_aws_profile
     #!/usr/bin/env bash
 
     cd {{path}}
